@@ -1,172 +1,141 @@
 ﻿#include <gtest/gtest.h>
 #include "../lib_list/list.h"
-#include <iostream>
-#include <cassert>
-#include <string>
-#include "list.h"
 
-using namespace std;
-
-void test_empty_list() {
-    cout << "Тест 1: Создание пустого списка" << endl;
+TEST(TestList, BasicOperations)
+{
     List<int> list;
-    assert(list.is_empty() == true);
-    assert(list.size() == 0);
-    cout << "✓ Пустой список создан корректно" << endl;
+
+    // Test empty list
+    EXPECT_TRUE(list.is_empty());
+    EXPECT_EQ(list.size(), 0);
+
+    // Test push_back
+    list.push_back(10);
+    EXPECT_FALSE(list.is_empty());
+    EXPECT_EQ(list.size(), 1);
+    EXPECT_EQ(list.front(), 10);
+    EXPECT_EQ(list.back(), 10);
+
+    list.push_back(20);
+    EXPECT_EQ(list.size(), 2);
+    EXPECT_EQ(list.front(), 10);
+    EXPECT_EQ(list.back(), 20);
+
+    // Test push_front
+    list.push_front(5);
+    EXPECT_EQ(list.size(), 3);
+    EXPECT_EQ(list.front(), 5);
+    EXPECT_EQ(list.back(), 20);
 }
 
-void test_push_front() {
-    cout << "\nТест 2: Добавление в начало (push_front)" << endl;
+TEST(TestList, PopOperations)
+{
     List<int> list;
-    list.push_front(1);
-    assert(list.is_empty() == false);
-    assert(list.size() == 1);
+    list.push_back(10);
+    list.push_back(20);
+    list.push_back(30);
 
-    list.push_front(2);
-    list.push_front(3);
-    assert(list.size() == 3);
-    cout << "✓ push_front работает корректно" << endl;
-}
+    // Test pop_back
+    list.pop_back();
+    EXPECT_EQ(list.size(), 2);
+    EXPECT_EQ(list.back(), 20);
 
-void test_push_back() {
-    cout << "\nТест 3: Добавление в конец (push_back)" << endl;
-    List<int> list;
-    list.push_back(1);
-    assert(list.size() == 1);
-
-    list.push_back(2);
-    list.push_back(3);
-    assert(list.size() == 3);
-    cout << "✓ push_back работает корректно" << endl;
-}
-
-void test_pop_front() {
-    cout << "\nТест 4: Удаление из начала (pop_front)" << endl;
-    List<int> list;
-    list.push_back(1);
-    list.push_back(2);
-    list.push_back(3);
+    // Test pop_front
+    list.pop_front();
+    EXPECT_EQ(list.size(), 1);
+    EXPECT_EQ(list.front(), 20);
+    EXPECT_EQ(list.back(), 20);
 
     list.pop_front();
-    assert(list.size() == 2);
-
-    list.pop_front();
-    assert(list.size() == 1);
-
-    list.pop_front();
-    assert(list.size() == 0);
-    assert(list.is_empty() == true);
-    cout << "✓ pop_front работает корректно" << endl;
+    EXPECT_TRUE(list.is_empty());
 }
 
-void test_pop_back() {
-    cout << "\nТест 5: Удаление из конца (pop_back)" << endl;
+TEST(TestList, MultipleDataTypes)
+{
+    List<std::string> string_list;
+    string_list.push_back("hello");
+    string_list.push_back("world");
+    EXPECT_EQ(string_list.front(), "hello");
+    EXPECT_EQ(string_list.back(), "world");
+
+    List<double> double_list;
+    double_list.push_back(3.14);
+    double_list.push_back(2.71);
+    EXPECT_DOUBLE_EQ(double_list.front(), 3.14);
+    EXPECT_DOUBLE_EQ(double_list.back(), 2.71);
+}
+
+TEST(TestList, ClearAndSize)
+{
+    List<int> list;
+    const int NUM_ELEMENTS = 100;
+
+    for (int i = 0; i < NUM_ELEMENTS; ++i) {
+        list.push_back(i);
+    }
+
+    EXPECT_EQ(list.size(), NUM_ELEMENTS);
+
+    list.clear();
+    EXPECT_TRUE(list.is_empty());
+    EXPECT_EQ(list.size(), 0);
+}
+
+TEST(TestList, InsertAndErase)
+{
     List<int> list;
     list.push_back(1);
-    list.push_back(2);
     list.push_back(3);
 
-    list.pop_back();
-    assert(list.size() == 2);
+    // Test insert at position
+    list.insert(1, 2);
+    EXPECT_EQ(list.size(), 3);
 
-    list.pop_back();
-    assert(list.size() == 1);
-
-    list.pop_back();
-    assert(list.size() == 0);
-    assert(list.is_empty() == true);
-    cout << "✓ pop_back работает корректно" << endl;
+    // Test erase at position
+    list.erase(1);
+    EXPECT_EQ(list.size(), 2);
+    EXPECT_EQ(list.front(), 1);
+    EXPECT_EQ(list.back(), 3);
 }
 
-void test_insert_by_position() {
-    cout << "\nТест 6: Вставка по позиции (insert)" << endl;
-    List<int> list;
-    list.insert(0, 1);
-    assert(list.size() == 1);
-
-    list.insert(0, 2);
-    assert(list.size() == 2);
-
-    list.insert(2, 4);
-    assert(list.size() == 3);
-
-    list.insert(2, 3);
-    assert(list.size() == 4);
-    cout << "✓ insert по позиции работает корректно" << endl;
-}
-
-void test_find() {
-    cout << "\nТест 7: Поиск элементов (find)" << endl;
+TEST(TestList, FindMethod)
+{
     List<int> list;
     list.push_back(1);
     list.push_back(2);
     list.push_back(3);
 
     Node<int>* found = list.find(2);
-    assert(found != nullptr);
-    assert(found->value == 2);
+    EXPECT_NE(found, nullptr);
+    EXPECT_EQ(found->value, 2);
 
-    Node<int>* notFound = list.find(5);
-    assert(notFound == nullptr);
-    cout << "✓ find работает корректно" << endl;
+    Node<int>* not_found = list.find(5);
+    EXPECT_EQ(not_found, nullptr);
 }
 
-void test_front_back() {
-    cout << "\nТест 8: Доступ к элементам (front/back)" << endl;
-    List<int> list;
-    list.push_back(1);
-    list.push_back(2);
-    list.push_back(3);
-
-    assert(list.front() == 1);
-    assert(list.back() == 3);
-    cout << "✓ front/back работают корректно" << endl;
-}
-
-void test_clear() {
-    cout << "\nТест 9: Очистка списка (clear)" << endl;
-    List<int> list;
-    list.push_back(1);
-    list.push_back(2);
-    list.push_back(3);
-
-    list.clear();
-    assert(list.is_empty() == true);
-    assert(list.size() == 0);
-    cout << "✓ clear работает корректно" << endl;
-}
-
-void test_copy_constructor() {
-    cout << "\nТест 10: Конструктор копирования" << endl;
+TEST(TestList, CopyConstructorAndAssignment)
+{
     List<int> list1;
     list1.push_back(1);
     list1.push_back(2);
     list1.push_back(3);
 
+    // Test copy constructor
     List<int> list2(list1);
-    assert(list2.size() == 3);
-    assert(list2.front() == 1);
-    assert(list2.back() == 3);
-    cout << "✓ Конструктор копирования работает корректно" << endl;
+    EXPECT_EQ(list2.size(), 3);
+    EXPECT_EQ(list2.front(), 1);
+    EXPECT_EQ(list2.back(), 3);
+
+    // Test assignment operator
+    List<int> list3;
+    list3 = list1;
+    EXPECT_EQ(list3.size(), 3);
+    EXPECT_EQ(list3.front(), 1);
+    EXPECT_EQ(list3.back(), 3);
 }
 
-void test_assignment_operator() {
-    cout << "\nТест 11: Оператор присваивания" << endl;
-    List<int> list1;
-    list1.push_back(1);
-    list1.push_back(2);
-    list1.push_back(3);
-
-    List<int> list2;
-    list2 = list1;
-    assert(list2.size() == 3);
-    assert(list2.front() == 1);
-    assert(list2.back() == 3);
-    cout << "✓ Оператор присваивания работает корректно" << endl;
-}
-
-void test_swap() {
-    cout << "\nТест 12: Обмен списками (swap)" << endl;
+TEST(TestList, SwapMethod)
+{
     List<int> list1;
     list1.push_back(1);
     list1.push_back(2);
@@ -178,99 +147,27 @@ void test_swap() {
 
     list1.swap(list2);
 
-    assert(list1.size() == 3);
-    assert(list1.front() == 3);
-    assert(list1.back() == 5);
-    assert(list2.size() == 2);
-    assert(list2.front() == 1);
-    assert(list2.back() == 2);
-    cout << "✓ swap работает корректно" << endl;
+    EXPECT_EQ(list1.size(), 3);
+    EXPECT_EQ(list1.front(), 3);
+    EXPECT_EQ(list1.back(), 5);
+
+    EXPECT_EQ(list2.size(), 2);
+    EXPECT_EQ(list2.front(), 1);
+    EXPECT_EQ(list2.back(), 2);
 }
 
-void test_string_list() {
-    cout << "\nТест 13: Работа со строками" << endl;
-    List<string> list;
-    list.push_back("hello");
-    list.push_back("world");
-    list.push_back("!");
-
-    assert(list.size() == 3);
-    assert(list.front() == "hello");
-    assert(list.back() == "!");
-
-    Node<string>* found = list.find("world");
-    assert(found != nullptr);
-    assert(found->value == "world");
-    cout << "✓ Работа со строками корректна" << endl;
-}
-
-void test_exceptions() {
-    cout << "\nТест 14: Проверка исключений" << endl;
+TEST(TestList, ExceptionHandling)
+{
     List<int> list;
 
-    try {
-        list.pop_front();
-        assert(false);
-    }
-    catch (const std::runtime_error& e) {
-        cout << "✓ pop_front бросает исключение на пустом списке" << endl;
-    }
+    // Test exceptions on empty list
+    EXPECT_THROW(list.pop_front(), std::runtime_error);
+    EXPECT_THROW(list.pop_back(), std::runtime_error);
+    EXPECT_THROW(list.front(), std::runtime_error);
+    EXPECT_THROW(list.back(), std::runtime_error);
 
-    try {
-        list.pop_back();
-        assert(false);
-    }
-    catch (const std::runtime_error& e) {
-        cout << "✓ pop_back бросает исключение на пустом списке" << endl;
-    }
-
-    try {
-        list.front();
-        assert(false);
-    }
-    catch (const std::runtime_error& e) {
-        cout << "✓ front бросает исключение на пустом списке" << endl;
-    }
-
-    try {
-        list.back();
-        assert(false);
-    }
-    catch (const std::runtime_error& e) {
-        cout << "✓ back бросает исключение на пустом списке" << endl;
-    }
-
-    try {
-        list.insert(5, 1);
-        assert(false);
-    }
-    catch (const std::out_of_range& e) {
-        cout << "✓ insert бросает исключение при неверной позиции" << endl;
-    }
-
-    try {
-        list.erase(0);
-        assert(false);
-    }
-    catch (const std::out_of_range& e) {
-        cout << "✓ erase бросает исключение при неверной позиции" << endl;
-    }
-}
-void run_all_list_tests() {
-    cout << "=== Запуск тестов для List ===" << endl;
-    test_empty_list();
-    test_push_front();
-    test_push_back();
-    test_pop_front();
-    test_pop_back();
-    test_insert_by_position();
-    test_find();
-    test_front_back();
-    test_clear();
-    test_copy_constructor();
-    test_assignment_operator();
-    test_swap();
-    test_string_list();
-    test_exceptions();
-    cout << "=== Тесты List завершены ===" << endl;
+    // Test invalid positions
+    list.push_back(1);
+    EXPECT_THROW(list.insert(5, 2), std::out_of_range);
+    EXPECT_THROW(list.erase(5), std::out_of_range);
 }
